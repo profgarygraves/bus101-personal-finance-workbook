@@ -439,7 +439,7 @@ export const MODULES: ModuleDef[] = [
     resources: [
       { label: "Federal Student Aid (studentaid.gov)", url: "https://studentaid.gov", note: "See your federal loans, servicer, and repayment plans." },
       { label: "Loan Simulator", url: "https://studentaid.gov/loan-simulator/", note: "Compare repayment plans and monthly payments." },
-      { label: "Fullerton College — Financial Aid", url: "https://www.fullcoll.edu", note: "Campus aid office (verify the exact page for your college)." },
+      { label: "Fullerton College — Financial Aid", url: "https://financialaid.fullcoll.edu/", note: "Your campus financial aid office — grants, loans, and help applying." },
     ],
   },
 
@@ -902,7 +902,8 @@ export const MODULES: ModuleDef[] = [
       { label: "BLS — Occupational Outlook Handbook", url: "https://www.bls.gov/ooh/", note: "Pay, growth, and education for hundreds of careers." },
       { label: "O*NET OnLine", url: "https://www.onetonline.org", note: "Match your interests and skills to careers." },
       { label: "CareerOneStop", url: "https://www.careeronestop.org", note: "Training, salaries, and local job resources (U.S. Dept. of Labor).", local: true },
-      { label: "Fullerton College — Career & Transfer Center", url: "https://www.fullcoll.edu", note: "Campus career and transfer help (verify the exact page)." },
+      { label: "Fullerton College — Career Center", url: "https://careercenter.fullcoll.edu/", note: "Campus career help: resumes, job search, and planning." },
+      { label: "Fullerton College — Transfer Center", url: "https://transfer.fullcoll.edu/", note: "Help transferring to a 4-year university." },
     ],
   },
   {
