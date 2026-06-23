@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local Claude Code settings (personal, not shared)
+.claude/settings.local.json
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Test / cache
+coverage/
+.vitest/
+
+# Source workbook PDFs (reference material, not part of the app)
+*.pdf
