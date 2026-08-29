@@ -1,6 +1,7 @@
 /** Tiny shared UI primitives so screens stay consistent and accessible. */
 import { useState } from "react";
 import type { ReactNode, ButtonHTMLAttributes, InputHTMLAttributes } from "react";
+import { useI18n } from "../i18n/i18n";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
@@ -69,7 +70,8 @@ export function Pill({ children, tone = "slate" }: { children: ReactNode; tone?:
  * their work was saved to the plan. Once saved at least once, it keeps a
  * subtle "Saved" state with an "Update" label.
  */
-export function SaveButton({ onSave, label = "Save to my plan" }: { onSave: () => void; label?: string }) {
+export function SaveButton({ onSave, label }: { onSave: () => void; label?: string }) {
+  const t = useI18n((s) => s.t);
   const [flash, setFlash] = useState(false);
   const [everSaved, setEverSaved] = useState(false);
   const click = () => {
@@ -81,10 +83,10 @@ export function SaveButton({ onSave, label = "Save to my plan" }: { onSave: () =
   return (
     <div className="flex items-center gap-2">
       <Button onClick={click} variant={everSaved && !flash ? "secondary" : "primary"}>
-        {flash ? "✓ Saved to your plan" : everSaved ? "Update my plan" : label}
+        {flash ? t("save.saved") : everSaved ? t("save.update") : (label ?? t("save.toPlan"))}
       </Button>
       {everSaved && !flash && (
-        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">✓ Saved</span>
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">{t("save.savedShort")}</span>
       )}
     </div>
   );

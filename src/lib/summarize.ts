@@ -30,6 +30,8 @@ const FORMATTERS: Record<string, (d: Obj) => string[]> = {
   retirement: (d) => [`Nest egg ${formatCurrency(n(d.nestEgg))} · withdraw ${formatCurrency(n(d.monthlyWithdrawal))}/mo`],
   futureIncome: (d) => [`Income in 5 yrs: ${formatCurrency(n(d.year5))} (from ${formatCurrency(n(d.currentIncome))})`],
   tax: (d) => [`Take-home ${formatCurrency(n(d.takeHomeMonthly))}/mo · effective rate ${n(d.effectiveRatePct)}%`],
+  bond: (d) => [`Bond value ${formatCurrency(n(d.value))} (face ${formatCurrency(n(d.faceValue))}, coupon ${n(d.couponPct)}%, market ${n(d.marketPct)}%)`],
+  dti: (d) => [`Debt-to-income ${n(d.ratioPct)}% — ${d.band}`],
   insurance: (d) => {
     const p = (d.priorities ?? {}) as Record<string, string>;
     const needs = Object.entries(p).filter(([, v]) => v === "Need now").map(([k]) => k);

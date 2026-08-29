@@ -5,6 +5,7 @@
  * forkable as an OER — adapt titles, concepts, quizzes, and prompts here
  * without touching app code.
  */
+import { MODULES_ES } from "./modules.es";
 
 export type CalculatorId =
   | "goals"
@@ -23,7 +24,9 @@ export type CalculatorId =
   | "retirement"
   | "futureIncome"
   | "tax"
-  | "insurance";
+  | "insurance"
+  | "bond"
+  | "dti";
 
 export interface QuizQuestion {
   q: string;
@@ -367,7 +370,7 @@ export const MODULES: ModuleDef[] = [
       "Avalanche pays the highest-interest debt first — it saves the most money. Snowball pays the smallest balance first — it builds momentum and motivation.",
       "Warning signs of too much debt: only making minimum payments, near your credit limits, or using cash advances to pay other bills.",
     ],
-    calculators: ["debtPayoff", "goalAdd"],
+    calculators: ["debtPayoff", "dti", "goalAdd"],
     reflectionPrompts: ["Which payoff strategy fits you better — avalanche (least cost) or snowball (most motivation)? Why?"],
     aiTopic: "building a debt payoff plan that fits you",
     aiAsks: ["Compare avalanche vs. snowball for my debts and recommend one.", "Build me a month-by-month payoff schedule with my budget."],
@@ -688,7 +691,7 @@ export const MODULES: ModuleDef[] = [
       "Low-cost index funds let you own the whole market cheaply. Time in the market generally beats trying to time the market.",
       "Tax-advantaged accounts (Roth IRA, 401(k)) supercharge growth. Even small amounts invested early compound dramatically.",
     ],
-    calculators: ["investment", "goalAdd"],
+    calculators: ["investment", "bond", "goalAdd"],
     reflectionPrompts: ["If you invested $100/month from now until retirement, what surprised you about the result?"],
     aiTopic: "starting to invest as a beginner",
     aiAsks: ["Explain index funds and how I could start investing with a small amount.", "Project my investment growth and explain what drives it."],
@@ -1020,6 +1023,20 @@ export const MODULES: ModuleDef[] = [
 
 export function getModule(id: string): ModuleDef | undefined {
   return MODULES.find((m) => m.id === id);
+}
+
+/** A module with its Spanish content merged in when lang is "es". */
+export function getLocalizedModule(id: string, lang: "en" | "es"): ModuleDef | undefined {
+  const base = getModule(id);
+  if (!base) return undefined;
+  if (lang === "es" && MODULES_ES[id]) return { ...base, ...MODULES_ES[id] };
+  return base;
+}
+
+/** All modules, localized. Unit keys stay in English (used for grouping/theming). */
+export function getLocalizedModules(lang: "en" | "es"): ModuleDef[] {
+  if (lang !== "es") return MODULES;
+  return MODULES.map((m) => (MODULES_ES[m.id] ? { ...m, ...MODULES_ES[m.id] } : m));
 }
 
 /** Human label for the topic a goal came from (used to group the master list). */

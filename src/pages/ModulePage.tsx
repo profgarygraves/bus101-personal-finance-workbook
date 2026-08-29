@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { getModule, type CalculatorId } from "../content/modules";
-import { unitTheme } from "../content/units";
+import { getLocalizedModule, type CalculatorId } from "../content/modules";
+import { unitTheme, unitLabel } from "../content/units";
+import { useI18n } from "../i18n/i18n";
 import { useWorkbook } from "../data/store";
 import { Card, Button, Pill, SectionTitle } from "../components/ui";
 import AiActivity from "../components/AiActivity";
@@ -26,6 +27,8 @@ import RetirementCalculator from "../calculators/RetirementCalculator";
 import FutureIncomeCalculator from "../calculators/FutureIncomeCalculator";
 import TaxCalculator from "../calculators/TaxCalculator";
 import InsuranceWorksheet from "../calculators/InsuranceWorksheet";
+import BondCalculator from "../calculators/BondCalculator";
+import DtiCalculator from "../calculators/DtiCalculator";
 
 const CALCULATORS: Record<CalculatorId, (p: { moduleId: string }) => React.ReactNode> = {
   goals: GoalBuilder,
@@ -45,6 +48,8 @@ const CALCULATORS: Record<CalculatorId, (p: { moduleId: string }) => React.React
   futureIncome: FutureIncomeCalculator,
   tax: TaxCalculator,
   insurance: InsuranceWorksheet,
+  bond: BondCalculator,
+  dti: DtiCalculator,
 };
 
 function Calculator({ id, moduleId }: { id: CalculatorId; moduleId: string }) {
@@ -69,7 +74,9 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 export default function ModulePage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const module = id ? getModule(id) : undefined;
+  const t = useI18n((s) => s.t);
+  const lang = useI18n((s) => s.lang);
+  const module = id ? getLocalizedModule(id, lang) : undefined;
 
   const progress = useWorkbook((s) => (id ? s.workbook.modules[id] : undefined));
   const completeModule = useWorkbook((s) => s.completeModule);
@@ -108,18 +115,18 @@ export default function ModulePage() {
     <div className="space-y-5">
       {celebrating && (
         <Celebration
-          title="Module complete!"
-          subtitle={`You added "${module.planBlock}" to your Financial Plan.`}
+          title={t("celebration.title")}
+          subtitle={`${t("completion.adds")} "${module.planBlock}" ${t("completion.toPlan")}`}
           onDone={() => navigate("/")}
         />
       )}
       <div>
         <Link to="/" className="text-sm font-semibold text-brand-700">
-          ← Dashboard
+          {t("back.dashboard")}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${unitTheme(module.unit).chip}`}>
-            {module.unit}
+            {unitLabel(module.unit, lang)}
           </span>
           <span className="text-sm font-bold text-slate-400">{module.id}</span>
           {isComplete && <Pill tone="green">✓ Complete</Pill>}
@@ -132,11 +139,11 @@ export default function ModulePage() {
 
       {!isCustom && (
       <>
-      <Step n={++step} title="Learn">
+      <Step n={++step} title={t("step.learn")}>
         <ul className="mb-4 list-disc space-y-1 pl-5 text-sm text-slate-700">
           {module.objectives.map((o) => (
             <li key={o}>
-              <span className="font-medium">Objective:</span> {o}
+              <span className="font-medium">{t("module.objective")}</span> {o}
             </li>
           ))}
         </ul>
@@ -150,7 +157,7 @@ export default function ModulePage() {
       </Step>
 
       {doCalcs.length > 0 && (
-        <Step n={++step} title="Do — interactive exercise">
+        <Step n={++step} title={t("step.do")}>
           <div className="space-y-8">
             {doCalcs.map((c) => (
               <Calculator key={c} id={c} moduleId={module.id} />
@@ -160,35 +167,28 @@ export default function ModulePage() {
       )}
 
       {hasGoalAdd && (
-        <Step n={++step} title="Set a goal for this topic">
+        <Step n={++step} title={t("step.goal")}>
           <GoalQuickAdd moduleId={module.id} />
         </Step>
       )}
 
-      <Step n={++step} title="Reflect">
-        <p className="mb-4 text-sm text-slate-600">
-          Take a moment to connect this topic to <em>your</em> life. Strong reflections note: what you learned, why
-          it matters to you, and one thing you'll do differently. These notes are saved and appear in your Financial
-          Plan — they're often the most personal, valuable part of it.
-        </p>
+      <Step n={++step} title={t("step.reflect")}>
+        <p className="mb-4 text-sm text-slate-600">{t("reflect.guidance")}</p>
         <Reflection moduleId={module.id} prompts={module.reflectionPrompts} />
       </Step>
 
-      <Step n={++step} title="AI coach">
-        <p className="mb-3 text-sm text-slate-600">
-          Generate a personalized prompt, run it in your own AI tool, then paste the answer back to keep it with
-          your work.
-        </p>
+      <Step n={++step} title={t("step.ai")}>
+        <p className="mb-3 text-sm text-slate-600">{t("ai.stepIntro")}</p>
         <AiActivity module={module} />
       </Step>
 
-      <Step n={++step} title="Knowledge check">
+      <Step n={++step} title={t("step.check")}>
         <KnowledgeCheck moduleId={module.id} questions={module.knowledgeCheck} />
       </Step>
 
       {module.resources && module.resources.length > 0 && (
-        <Step n={++step} title="Resources">
-          <p className="mb-3 text-sm text-slate-600">Trusted places to go next (opens in a new tab):</p>
+        <Step n={++step} title={t("step.resources")}>
+          <p className="mb-3 text-sm text-slate-600">{t("resources.intro")}</p>
           <ul className="space-y-3">
             {module.resources.map((r) => (
               <li key={r.url}>
@@ -208,9 +208,7 @@ export default function ModulePage() {
             ))}
           </ul>
           {module.resources.some((r) => r.local) && !zip?.trim() && (
-            <p className="mt-3 text-xs text-slate-500">
-              💡 Add your ZIP code on the dashboard to tailor the location-based resources above.
-            </p>
+            <p className="mt-3 text-xs text-slate-500">{t("resources.zipTip")}</p>
           )}
         </Step>
       )}
@@ -218,13 +216,17 @@ export default function ModulePage() {
       )}
 
       <Card className="border-emerald-200 bg-emerald-50">
-        <SectionTitle>Completion</SectionTitle>
+        <SectionTitle>{t("step.completion")}</SectionTitle>
         <p className="mb-3 text-sm text-slate-700">
-          {isCustom
-            ? "Mark this bonus module complete once you've set up your AI companion."
-            : (<>Finishing this module adds <strong>{module.planBlock}</strong> to your Financial Plan portfolio.</>)}
+          {isCustom ? (
+            t("completion.custom")
+          ) : (
+            <>
+              {t("completion.adds")} <strong>{module.planBlock}</strong> {t("completion.toPlan")}
+            </>
+          )}
         </p>
-        <Button onClick={finish}>{isComplete ? "Mark complete again" : "Mark module complete"}</Button>
+        <Button onClick={finish}>{isComplete ? t("completion.again") : t("completion.mark")}</Button>
       </Card>
     </div>
   );

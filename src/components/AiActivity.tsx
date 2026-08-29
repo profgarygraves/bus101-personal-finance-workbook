@@ -55,7 +55,8 @@ export default function AiActivity({ module }: { module: ModuleDef }) {
         <strong>A quick note on AI:</strong> An AI tool is not a human. Its responses are for general informational
         purposes only and may be inaccurate or incomplete. They are not a substitute for professional financial,
         career, or life advice — always consult a qualified professional to discuss your goals and results. Results
-        cannot be guaranteed.
+        cannot be guaranteed. <strong>Never paste sensitive information</strong> — Social Security numbers, full account
+        or card numbers, or passwords — into an AI tool.
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Pill tone="indigo">Prompt level: {TIER_LABEL[built.tier]}</Pill>

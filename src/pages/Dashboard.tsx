@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { useWorkbook } from "../data/store";
 import { useI18n } from "../i18n/i18n";
-import { MODULES } from "../content/modules";
-import { unitTheme } from "../content/units";
+import { getLocalizedModules, getLocalizedModule } from "../content/modules";
+import { unitTheme, unitLabel } from "../content/units";
 import { Card, Pill, SectionTitle, Field, Metric } from "../components/ui";
 import { Ring } from "../components/charts";
 import { formatCurrency, formatPercent } from "../lib/format";
@@ -20,6 +20,8 @@ export default function Dashboard() {
   const wb = useWorkbook((s) => s.workbook);
   const updateProfile = useWorkbook((s) => s.updateProfile);
   const t = useI18n((s) => s.t);
+  const lang = useI18n((s) => s.lang);
+  const MODULES = getLocalizedModules(lang);
 
   const completedCount = MODULES.filter((m) => wb.modules[m.id]?.status === "complete").length;
   const overall = MODULES.length ? completedCount / MODULES.length : 0;
@@ -64,13 +66,13 @@ export default function Dashboard() {
         <Link to={`/module/${nextStep.moduleId}`} className="block">
           <div className="flex items-center justify-between gap-4 rounded-2xl border border-brand-300 bg-brand-50/60 p-4 transition hover:border-brand-400 hover:shadow-md">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wide text-brand-700">Recommended next step</div>
+              <div className="text-xs font-bold uppercase tracking-wide text-brand-700">{t("next.title")}</div>
               <div className="font-bold text-slate-900">
-                {nextStep.moduleId} — {nextStep.title}
+                {nextStep.moduleId} — {getLocalizedModule(nextStep.moduleId, lang)?.title ?? nextStep.title}
               </div>
               <div className="text-sm text-slate-600">{nextStep.reason}</div>
             </div>
-            <span className="shrink-0 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Go →</span>
+            <span className="shrink-0 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">{t("next.go")}</span>
           </div>
         </Link>
       )}
@@ -83,11 +85,11 @@ export default function Dashboard() {
             stroke={13}
             color={wellnessColor(wellness.score)}
             label={String(wellness.score)}
-            sublabel="of 100"
+            sublabel={t("wellness.of100")}
           />
           <div className="min-w-[240px] flex-1">
             <div className="mb-2 flex items-center justify-between">
-              <SectionTitle>Financial Wellness Score</SectionTitle>
+              <SectionTitle>{t("wellness.title")}</SectionTitle>
               <Pill tone="indigo">{wellnessBand(wellness.score)}</Pill>
             </div>
             <div className="space-y-1.5">
@@ -114,7 +116,7 @@ export default function Dashboard() {
               ))}
             </div>
             {wellness.topSuggestion && (
-              <p className="mt-3 text-xs text-slate-500">💡 Biggest opportunity: {wellness.topSuggestion}</p>
+              <p className="mt-3 text-xs text-slate-500">💡 {t("wellness.opportunity")} {wellness.topSuggestion}</p>
             )}
           </div>
         </div>
@@ -224,7 +226,7 @@ export default function Dashboard() {
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span aria-hidden className={`h-3 w-3 rounded-full ${theme.bar}`} />
-                <SectionTitle>{unit}</SectionTitle>
+                <SectionTitle>{unitLabel(unit, lang)}</SectionTitle>
               </div>
               <span className="tnum text-xs font-semibold text-slate-400">
                 {done}/{mods.length}

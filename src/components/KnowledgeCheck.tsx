@@ -1,11 +1,13 @@
 import { useState } from "react";
 import type { QuizQuestion } from "../content/modules";
 import { useWorkbook } from "../data/store";
+import { useI18n } from "../i18n/i18n";
 import { Button } from "./ui";
 import { formatPercent } from "../lib/format";
 
 export default function KnowledgeCheck({ moduleId, questions }: { moduleId: string; questions: QuizQuestion[] }) {
   const setModuleScore = useWorkbook((s) => s.setModuleScore);
+  const t = useI18n((s) => s.t);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -61,12 +63,12 @@ export default function KnowledgeCheck({ moduleId, questions }: { moduleId: stri
 
       {!submitted ? (
         <Button onClick={submit} disabled={!allAnswered}>
-          Check my answers
+          {t("quiz.check")}
         </Button>
       ) : (
         <div className="rounded-xl bg-slate-50 p-4">
           <p className="font-bold text-slate-900">
-            You scored {correct} / {questions.length} ({formatPercent(score)})
+            {t("quiz.scored")} {correct} / {questions.length} ({formatPercent(score)})
           </p>
           {score < 1 && (
             <Button
@@ -77,7 +79,7 @@ export default function KnowledgeCheck({ moduleId, questions }: { moduleId: stri
                 setAnswers({});
               }}
             >
-              Try again
+              {t("quiz.tryAgain")}
             </Button>
           )}
         </div>

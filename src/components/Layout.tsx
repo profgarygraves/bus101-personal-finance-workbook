@@ -111,7 +111,12 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-4 text-xs text-slate-500">🔒 {t("footer.privacy")}</div>
+        <div className="mx-auto max-w-5xl px-4 py-4 text-xs text-slate-500">
+          🔒 {t("footer.privacy")} {t("footer.safety")}{" "}
+          <Link to="/privacy" className="font-semibold text-brand-700 underline">
+            {t("nav.privacy")}
+          </Link>
+        </div>
       </footer>
     </div>
   );

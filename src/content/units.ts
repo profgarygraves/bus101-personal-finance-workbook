@@ -28,3 +28,18 @@ export const UNIT_THEMES: Record<string, UnitTheme> = {
 export function unitTheme(unit: string): UnitTheme {
   return UNIT_THEMES[unit] ?? FALLBACK;
 }
+
+const UNIT_LABELS_ES: Record<string, string> = {
+  "Unit 1 — Foundations & Mindset": "Unidad 1 — Fundamentos y mentalidad",
+  "Unit 2 — Money Management Core": "Unidad 2 — Manejo del dinero",
+  "Unit 3 — Credit & Debt": "Unidad 3 — Crédito y deudas",
+  "Unit 4 — Protection & Obligations": "Unidad 4 — Protección y obligaciones",
+  "Unit 5 — Building Wealth": "Unidad 5 — Construir riqueza",
+  "Unit 6 — Big Decisions & The Plan": "Unidad 6 — Grandes decisiones y el plan",
+  "Bonus — Your AI Companion": "Extra — Tu compañero de IA",
+};
+
+/** Display label for a unit in the current language (unit strings stay English as keys). */
+export function unitLabel(unit: string, lang: "en" | "es"): string {
+  return lang === "es" ? UNIT_LABELS_ES[unit] ?? unit : unit;
+}

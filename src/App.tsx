@@ -8,6 +8,7 @@ import Settings from "./pages/Settings";
 import Portfolio from "./pages/Portfolio";
 import Certificate from "./pages/Certificate";
 import Instructor from "./pages/Instructor";
+import Privacy from "./pages/Privacy";
 
 /** Reset scroll to the top whenever the route changes (SPA nav keeps it otherwise). */
 function ScrollToTop() {
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/portfolio" element={<Portfolio />} />
         <Route path="/certificate" element={<Certificate />} />
         <Route path="/instructor" element={<Instructor />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
