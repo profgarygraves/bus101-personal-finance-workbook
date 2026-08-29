@@ -3,6 +3,7 @@ import { useWorkbook } from "../data/store";
 import { estimateCreditScore } from "../lib/planners";
 import { SaveButton } from "../components/ui";
 import { Ring } from "../components/charts";
+import { useCalc } from "../i18n/calc";
 
 function Slider({
   label,
@@ -44,8 +45,17 @@ function Slider({
   );
 }
 
+const BAND_KEY: Record<string, string> = {
+  Exceptional: "band.exceptional",
+  "Very good": "band.veryGood",
+  Good: "band.good",
+  Fair: "band.fair",
+  Poor: "band.poor",
+};
+
 export default function CreditScoreSimulator({ moduleId }: { moduleId: string }) {
   const setModuleInput = useWorkbook((s) => s.setModuleInput);
+  const tc = useCalc();
   const [onTimePct, setOnTime] = useState(95);
   const [utilizationPct, setUtil] = useState(30);
   const [ageYears, setAge] = useState(3);
@@ -61,20 +71,18 @@ export default function CreditScoreSimulator({ moduleId }: { moduleId: string })
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-slate-500">
-        Move the sliders to see how each factor moves your score. This is an educational estimate, not a real FICO score.
-      </p>
+      <p className="text-xs text-slate-500">{tc("cs.intro")}</p>
       <div className="grid gap-6 sm:grid-cols-2 sm:items-center">
         <div className="space-y-4">
-          <Slider label="On-time payments" value={onTimePct} min={0} max={100} suffix="%" onChange={setOnTime} />
-          <Slider label="Credit utilization" value={utilizationPct} min={0} max={100} suffix="%" onChange={setUtil} />
-          <Slider label="Avg. account age" value={ageYears} min={0} max={20} suffix=" yrs" onChange={setAge} />
-          <Slider label="Recent inquiries" value={recentInquiries} min={0} max={6} onChange={setInq} />
-          <Slider label="Types of credit" value={accountTypes} min={1} max={4} onChange={setTypes} />
+          <Slider label={tc("cs.onTime")} value={onTimePct} min={0} max={100} suffix="%" onChange={setOnTime} />
+          <Slider label={tc("cs.util")} value={utilizationPct} min={0} max={100} suffix="%" onChange={setUtil} />
+          <Slider label={tc("cs.age")} value={ageYears} min={0} max={20} suffix={` ${tc("c.yrs")}`} onChange={setAge} />
+          <Slider label={tc("cs.inquiries")} value={recentInquiries} min={0} max={6} onChange={setInq} />
+          <Slider label={tc("cs.types")} value={accountTypes} min={1} max={4} onChange={setTypes} />
         </div>
         <div className="grid place-items-center rounded-2xl bg-slate-50 p-4">
-          <Ring value={ringValue} size={160} stroke={14} color={color} label={String(est.score)} sublabel={est.band} />
-          <p className="mt-2 text-center text-xs text-slate-500">Range 300–850</p>
+          <Ring value={ringValue} size={160} stroke={14} color={color} label={String(est.score)} sublabel={tc(BAND_KEY[est.band] ?? "band.good")} />
+          <p className="mt-2 text-center text-xs text-slate-500">{tc("cs.range")}</p>
         </div>
       </div>
       <SaveButton onSave={save} />

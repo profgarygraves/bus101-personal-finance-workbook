@@ -11,16 +11,18 @@ import {
 import { Field, ResultStat, SaveButton } from "../components/ui";
 import { GrowthArea } from "../components/charts";
 import { formatCurrency, num } from "../lib/format";
+import { useCalc } from "../i18n/calc";
 
-const KINDS: { id: TvmFactorKind; label: string; isAnnuity: boolean; isFuture: boolean; verb: string }[] = [
-  { id: "fvDollar", label: "Future Value of a Dollar", isAnnuity: false, isFuture: true, verb: "grows to" },
-  { id: "fvAnnuity", label: "Future Value of an Annuity", isAnnuity: true, isFuture: true, verb: "grows to" },
-  { id: "pvDollar", label: "Present Value of a Dollar", isAnnuity: false, isFuture: false, verb: "is worth today" },
-  { id: "pvAnnuity", label: "Present Value of an Annuity", isAnnuity: true, isFuture: false, verb: "is worth today" },
+const KINDS: { id: TvmFactorKind; isAnnuity: boolean; isFuture: boolean }[] = [
+  { id: "fvDollar", isAnnuity: false, isFuture: true },
+  { id: "fvAnnuity", isAnnuity: true, isFuture: true },
+  { id: "pvDollar", isAnnuity: false, isFuture: false },
+  { id: "pvAnnuity", isAnnuity: true, isFuture: false },
 ];
 
 export default function TvmCalculator({ moduleId }: { moduleId: string }) {
   const setModuleInput = useWorkbook((s) => s.setModuleInput);
+  const tc = useCalc();
   const [kind, setKind] = useState<TvmFactorKind>("fvAnnuity");
   const [amount, setAmount] = useState("200");
   const [ratePct, setRatePct] = useState("8");
@@ -54,7 +56,7 @@ export default function TvmCalculator({ moduleId }: { moduleId: string }) {
   return (
     <div className="space-y-4">
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-slate-700">Calculation type</span>
+        <span className="mb-1 block text-sm font-medium text-slate-700">{tc("tvm.type")}</span>
         <select
           value={kind}
           onChange={(e) => setKind(e.target.value as TvmFactorKind)}
@@ -62,7 +64,7 @@ export default function TvmCalculator({ moduleId }: { moduleId: string }) {
         >
           {KINDS.map((k) => (
             <option key={k.id} value={k.id}>
-              {k.label}
+              {tc(`tvm.${k.id}`)}
             </option>
           ))}
         </select>
@@ -70,25 +72,25 @@ export default function TvmCalculator({ moduleId }: { moduleId: string }) {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Field
-          label={kindDef.isAnnuity ? "Payment each year ($)" : "Amount ($)"}
+          label={kindDef.isAnnuity ? tc("tvm.payment") : tc("tvm.amount")}
           inputMode="decimal"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
         />
-        <Field label="Interest rate (%)" inputMode="decimal" value={ratePct} onChange={(e) => setRatePct(e.target.value)} />
-        <Field label="Years" inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value)} />
+        <Field label={tc("c.rate")} inputMode="decimal" value={ratePct} onChange={(e) => setRatePct(e.target.value)} />
+        <Field label={tc("c.years")} inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value)} />
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <ResultStat value={formatCurrency(result)} caption={`${formatCurrency(amt)} × table factor ${factor.toFixed(4)}`} />
+          <ResultStat value={formatCurrency(result)} caption={`${formatCurrency(amt)} × ${tc("tvm.factor")} ${factor.toFixed(4)}`} />
           {kindDef.isFuture && (
             <div className="text-right text-xs text-slate-500">
               <div className="tnum">
-                You put in <span className="font-semibold text-slate-700">{formatCurrency(contributed)}</span>
+                {tc("tvm.youPutIn")} <span className="font-semibold text-slate-700">{formatCurrency(contributed)}</span>
               </div>
               <div className="tnum">
-                Growth <span className="font-semibold text-emerald-600">+{formatCurrency(growth)}</span>
+                {tc("tvm.growth")} <span className="font-semibold text-emerald-600">+{formatCurrency(growth)}</span>
               </div>
             </div>
           )}
@@ -96,7 +98,7 @@ export default function TvmCalculator({ moduleId }: { moduleId: string }) {
 
         {kindDef.isFuture && series.length > 1 && (
           <div className="mt-3">
-            <GrowthArea values={series} xLabel={`Over ${n} years at ${num(ratePct)}%`} />
+            <GrowthArea values={series} xLabel={`${tc("tvm.over")} ${n} ${tc("c.yrs")} ${tc("tvm.at")} ${num(ratePct)}%`} />
           </div>
         )}
       </div>

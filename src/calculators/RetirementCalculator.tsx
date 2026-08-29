@@ -4,9 +4,11 @@ import { retirementProjection, balanceSeries } from "../lib/planners";
 import { Field, ResultStat, SaveButton } from "../components/ui";
 import { GrowthArea } from "../components/charts";
 import { formatCurrency, num } from "../lib/format";
+import { useCalc } from "../i18n/calc";
 
 export default function RetirementCalculator({ moduleId }: { moduleId: string }) {
   const setModuleInput = useWorkbook((s) => s.setModuleInput);
+  const tc = useCalc();
   const [current, setCurrent] = useState("0");
   const [monthly, setMonthly] = useState("200");
   const [preRate, setPreRate] = useState("8");
@@ -36,21 +38,21 @@ export default function RetirementCalculator({ moduleId }: { moduleId: string })
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Current savings ($)" inputMode="decimal" value={current} onChange={(e) => setCurrent(e.target.value)} />
-        <Field label="Monthly contribution ($)" inputMode="decimal" value={monthly} onChange={(e) => setMonthly(e.target.value)} />
-        <Field label="Return before retiring (%)" inputMode="decimal" value={preRate} onChange={(e) => setPreRate(e.target.value)} />
-        <Field label="Years until retirement" inputMode="numeric" value={yearsToRetire} onChange={(e) => setYTR(e.target.value)} />
-        <Field label="Return in retirement (%)" inputMode="decimal" value={postRate} onChange={(e) => setPostRate(e.target.value)} />
-        <Field label="Years in retirement" inputMode="numeric" value={yearsInRet} onChange={(e) => setYIR(e.target.value)} />
+        <Field label={tc("ret.current")} inputMode="decimal" value={current} onChange={(e) => setCurrent(e.target.value)} />
+        <Field label={tc("ret.monthly")} inputMode="decimal" value={monthly} onChange={(e) => setMonthly(e.target.value)} />
+        <Field label={tc("ret.preRate")} inputMode="decimal" value={preRate} onChange={(e) => setPreRate(e.target.value)} />
+        <Field label={tc("ret.yearsTo")} inputMode="numeric" value={yearsToRetire} onChange={(e) => setYTR(e.target.value)} />
+        <Field label={tc("ret.postRate")} inputMode="decimal" value={postRate} onChange={(e) => setPostRate(e.target.value)} />
+        <Field label={tc("ret.yearsIn")} inputMode="numeric" value={yearsInRet} onChange={(e) => setYIR(e.target.value)} />
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <ResultStat value={formatCurrency(result.nestEgg)} caption={`nest egg in ${ytr} years`} />
-          <ResultStat value={`${formatCurrency(result.monthlyWithdrawal)}/mo`} caption="sustainable retirement income" tone="ink" />
+          <ResultStat value={formatCurrency(result.nestEgg)} caption={`${tc("ret.nestIn")} ${ytr} ${tc("inv.yearsWord")}`} />
+          <ResultStat value={`${formatCurrency(result.monthlyWithdrawal)}/mo`} caption={tc("ret.income")} tone="ink" />
         </div>
         <div className="mt-3">
-          <GrowthArea values={series} xLabel={`Growth to retirement (${ytr} years)`} />
+          <GrowthArea values={series} xLabel={`${tc("ret.growthTo")} (${ytr} ${tc("inv.yearsWord")})`} />
         </div>
       </div>
 

@@ -4,9 +4,11 @@ import { futureValueWithContributions, balanceSeries } from "../lib/planners";
 import { Field, ResultStat, SaveButton } from "../components/ui";
 import { GrowthArea } from "../components/charts";
 import { formatCurrency, num } from "../lib/format";
+import { useCalc } from "../i18n/calc";
 
 export default function InvestmentGrowthCalculator({ moduleId }: { moduleId: string }) {
   const setModuleInput = useWorkbook((s) => s.setModuleInput);
+  const tc = useCalc();
   const [principal, setPrincipal] = useState("500");
   const [monthly, setMonthly] = useState("100");
   const [ratePct, setRatePct] = useState("7");
@@ -36,35 +38,35 @@ export default function InvestmentGrowthCalculator({ moduleId }: { moduleId: str
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Starting amount ($)" inputMode="decimal" value={principal} onChange={(e) => setPrincipal(e.target.value)} />
-        <Field label="Monthly contribution ($)" inputMode="decimal" value={monthly} onChange={(e) => setMonthly(e.target.value)} />
-        <Field label="Average return (%)" inputMode="decimal" value={ratePct} onChange={(e) => setRatePct(e.target.value)} />
-        <Field label="Years invested" inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value)} />
+        <Field label={tc("inv.start")} inputMode="decimal" value={principal} onChange={(e) => setPrincipal(e.target.value)} />
+        <Field label={tc("inv.monthly")} inputMode="decimal" value={monthly} onChange={(e) => setMonthly(e.target.value)} />
+        <Field label={tc("inv.avgReturn")} inputMode="decimal" value={ratePct} onChange={(e) => setRatePct(e.target.value)} />
+        <Field label={tc("inv.yearsInvested")} inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value)} />
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <ResultStat value={formatCurrency(fv)} caption={`after ${y} years at ${num(ratePct)}%`} />
+          <ResultStat value={formatCurrency(fv)} caption={`${tc("inv.after")} ${y} ${tc("inv.yearsAt")} ${num(ratePct)}%`} />
           <div className="text-right text-xs text-slate-500">
-            <div className="tnum">You invest <span className="font-semibold text-slate-700">{formatCurrency(contributed)}</span></div>
-            <div className="tnum">Growth <span className="font-semibold text-emerald-600">+{formatCurrency(growth)}</span></div>
+            <div className="tnum">{tc("inv.youInvest")} <span className="font-semibold text-slate-700">{formatCurrency(contributed)}</span></div>
+            <div className="tnum">{tc("inv.growth")} <span className="font-semibold text-emerald-600">+{formatCurrency(growth)}</span></div>
           </div>
         </div>
         <div className="mt-3">
           <GrowthArea
             values={series}
             compare={showWaiting ? waitSeries : undefined}
-            legend={showWaiting ? ["Start now", `Wait ${delay} yrs`] : undefined}
-            xLabel={`Compounding over ${y} years`}
+            legend={showWaiting ? [tc("inv.startNow"), `${tc("inv.wait")} ${delay} ${tc("c.yrs")}`] : undefined}
+            xLabel={`${tc("inv.compounding")} ${y} ${tc("inv.yearsWord")}`}
           />
         </div>
         <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={showWaiting} onChange={(e) => setShowWaiting(e.target.checked)} />
-          Show the cost of waiting {delay} years
+          {tc("inv.showWaiting")} {delay} {tc("inv.yearsWord")}
         </label>
         {showWaiting && (
           <p className="mt-1 text-sm font-semibold text-rose-600">
-            Waiting just {delay} years would cost you about {formatCurrency(waitCost)}.
+            {tc("inv.waitingCost1")} {delay} {tc("inv.waitingCost2")} {formatCurrency(waitCost)}.
           </p>
         )}
       </div>

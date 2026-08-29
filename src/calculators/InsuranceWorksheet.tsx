@@ -1,33 +1,37 @@
 import { useState } from "react";
 import { useWorkbook } from "../data/store";
 import { SaveButton } from "../components/ui";
+import { useCalc } from "../i18n/calc";
 
 const COVERAGES = [
-  { id: "health", label: "Health insurance", note: "Protects against large medical bills." },
-  { id: "auto", label: "Auto (liability)", note: "Required to drive; covers damage you cause." },
-  { id: "renters", label: "Renters insurance", note: "Cheap; covers your belongings and liability." },
-  { id: "life", label: "Life insurance", note: "Matters when others depend on your income." },
-  { id: "disability", label: "Disability insurance", note: "Replaces income if you can't work." },
+  { id: "health", tk: "ins.health", nk: "ins.healthNote" },
+  { id: "auto", tk: "ins.auto", nk: "ins.autoNote" },
+  { id: "renters", tk: "ins.renters", nk: "ins.rentersNote" },
+  { id: "life", tk: "ins.life", nk: "ins.lifeNote" },
+  { id: "disability", tk: "ins.disability", nk: "ins.disabilityNote" },
 ];
 
+// Stored value stays English (used by the plan summary); label is translated.
 const LEVELS = ["Need now", "Later", "N/A"] as const;
 type Level = (typeof LEVELS)[number];
+const LEVEL_KEY: Record<Level, string> = { "Need now": "ins.needNow", Later: "ins.later", "N/A": "ins.na" };
 
 export default function InsuranceWorksheet({ moduleId }: { moduleId: string }) {
   const setModuleInput = useWorkbook((s) => s.setModuleInput);
+  const tc = useCalc();
   const [picks, setPicks] = useState<Record<string, Level>>({});
 
   const save = () => setModuleInput(moduleId, "insurance", { priorities: picks });
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-600">For each coverage, mark how urgent it is for your situation right now.</p>
+      <p className="text-sm text-slate-600">{tc("ins.intro")}</p>
       <div className="space-y-2">
         {COVERAGES.map((c) => (
           <div key={c.id} className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="font-semibold text-slate-800">{c.label}</div>
-              <div className="text-xs text-slate-500">{c.note}</div>
+              <div className="font-semibold text-slate-800">{tc(c.tk)}</div>
+              <div className="text-xs text-slate-500">{tc(c.nk)}</div>
             </div>
             <div className="flex gap-1">
               {LEVELS.map((lvl) => {
@@ -46,7 +50,7 @@ export default function InsuranceWorksheet({ moduleId }: { moduleId: string }) {
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
-                    {lvl}
+                    {tc(LEVEL_KEY[lvl])}
                   </button>
                 );
               })}

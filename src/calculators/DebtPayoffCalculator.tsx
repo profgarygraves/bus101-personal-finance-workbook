@@ -3,17 +3,17 @@ import { useWorkbook } from "../data/store";
 import { debtPayoffPlan, type Debt } from "../lib/planners";
 import { Button, ResultStat, SaveButton } from "../components/ui";
 import { formatCurrency, num } from "../lib/format";
+import { useCalc } from "../i18n/calc";
 
 type Row = { name: string; balance: string; apr: string; minPayment: string };
 
-const START: Row[] = [
-  { name: "Credit card A", balance: "2000", apr: "22", minPayment: "40" },
-  { name: "Credit card B", balance: "1000", apr: "13", minPayment: "25" },
-];
-
 export default function DebtPayoffCalculator({ moduleId }: { moduleId: string }) {
   const setModuleInput = useWorkbook((s) => s.setModuleInput);
-  const [rows, setRows] = useState<Row[]>(START);
+  const tc = useCalc();
+  const [rows, setRows] = useState<Row[]>(() => [
+    { name: tc("debt.cardA"), balance: "2000", apr: "22", minPayment: "40" },
+    { name: tc("debt.cardB"), balance: "1000", apr: "13", minPayment: "25" },
+  ]);
   const [budget, setBudget] = useState("300");
   const [strategy, setStrategy] = useState<"avalanche" | "snowball">("avalanche");
 
@@ -53,9 +53,9 @@ export default function DebtPayoffCalculator({ moduleId }: { moduleId: string })
               strategy === s ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700"
             }`}
           >
-            {s}
+            {tc(`debt.${s}`)}
             <span className="ml-1 text-xs font-normal opacity-80">
-              {s === "avalanche" ? "(least cost)" : "(most motivation)"}
+              {s === "avalanche" ? tc("debt.leastCost") : tc("debt.mostMotivation")}
             </span>
           </button>
         ))}
@@ -65,10 +65,10 @@ export default function DebtPayoffCalculator({ moduleId }: { moduleId: string })
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-slate-500">
-              <th className="pb-1">Debt</th>
-              <th className="pb-1">Balance</th>
-              <th className="pb-1">APR %</th>
-              <th className="pb-1">Min/mo</th>
+              <th className="pb-1">{tc("debt.colDebt")}</th>
+              <th className="pb-1">{tc("debt.colBalance")}</th>
+              <th className="pb-1">{tc("debt.colApr")}</th>
+              <th className="pb-1">{tc("debt.colMin")}</th>
               <th></th>
             </tr>
           </thead>
@@ -100,33 +100,31 @@ export default function DebtPayoffCalculator({ moduleId }: { moduleId: string })
         </table>
       </div>
       <Button variant="secondary" onClick={addRow}>
-        + Add debt
+        {tc("debt.add")}
       </Button>
 
       <div className="max-w-xs">
-        <label className="mb-1 block text-sm font-medium text-slate-700">Total you can pay each month</label>
-        <input value={budget} onChange={(e) => setBudget(e.target.value)} inputMode="decimal" aria-label="Monthly budget" className="tnum w-full rounded-xl border border-slate-300 px-3 py-2.5" />
+        <label className="mb-1 block text-sm font-medium text-slate-700">{tc("debt.budget")}</label>
+        <input value={budget} onChange={(e) => setBudget(e.target.value)} inputMode="decimal" aria-label={tc("debt.budget")} className="tnum w-full rounded-xl border border-slate-300 px-3 py-2.5" />
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         {plan.feasible ? (
           <div className="flex flex-wrap items-end justify-between gap-4">
             <ResultStat
-              value={years > 0 ? `${years}y ${remMonths}m` : `${plan.months} months`}
-              caption="Time to debt-free"
+              value={years > 0 ? `${years}y ${remMonths}m` : `${plan.months} ${tc("debt.months")}`}
+              caption={tc("debt.timeToFree")}
               tone="ink"
             />
             <div className="text-right text-sm">
               <div className="tnum text-slate-600">
-                Total interest <span className="font-bold text-rose-600">{formatCurrency(plan.totalInterest)}</span>
+                {tc("debt.totalInterest")} <span className="font-bold text-rose-600">{formatCurrency(plan.totalInterest)}</span>
               </div>
-              {plan.order.length > 0 && <div className="mt-1 text-xs text-slate-500">Payoff order: {plan.order.join(" → ")}</div>}
+              {plan.order.length > 0 && <div className="mt-1 text-xs text-slate-500">{tc("debt.order")} {plan.order.join(" → ")}</div>}
             </div>
           </div>
         ) : (
-          <p className="text-sm font-semibold text-rose-600">
-            Your monthly budget is below the combined minimum payments. Increase it to build a payoff plan.
-          </p>
+          <p className="text-sm font-semibold text-rose-600">{tc("debt.infeasible")}</p>
         )}
       </div>
 

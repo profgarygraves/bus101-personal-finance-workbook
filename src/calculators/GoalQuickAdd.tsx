@@ -3,6 +3,7 @@ import { useWorkbook } from "../data/store";
 import type { Goal } from "../data/types";
 import { Button, Field, Pill } from "../components/ui";
 import { formatCurrency, num } from "../lib/format";
+import { useCalc } from "../i18n/calc";
 
 /**
  * GoalQuickAdd — a compact goal adder shown inside a topical module. Goals
@@ -15,6 +16,7 @@ export default function GoalQuickAdd({ moduleId }: { moduleId: string }) {
   const addGoal = useWorkbook((s) => s.addGoal);
   const removeGoal = useWorkbook((s) => s.removeGoal);
 
+  const tc = useCalc();
   const mine = allGoals.filter((g) => g.sourceModule === moduleId);
   const [text, setText] = useState("");
   const [cost, setCost] = useState("");
@@ -40,15 +42,12 @@ export default function GoalQuickAdd({ moduleId }: { moduleId: string }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-600">
-        Set a goal related to this topic. It will be added to your master goal list (Module 1) and your Financial
-        Plan, organized by topic.
-      </p>
-      <Field label="Goal for this topic" value={text} onChange={(e) => setText(e.target.value)} placeholder="Be specific — include an amount and a date" />
+      <p className="text-sm text-slate-600">{tc("gqa.intro")}</p>
+      <Field label={tc("gqa.text")} value={text} onChange={(e) => setText(e.target.value)} placeholder={tc("gqa.textPlaceholder")} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Cost ($, optional)" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
+        <Field label={tc("goal.cost")} inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
         <label className="block">
-          <span className="mb-1 block text-sm font-medium text-slate-700">Target date (optional)</span>
+          <span className="mb-1 block text-sm font-medium text-slate-700">{tc("goal.date")}</span>
           <input
             type="date"
             value={targetDate}
@@ -58,7 +57,7 @@ export default function GoalQuickAdd({ moduleId }: { moduleId: string }) {
         </label>
       </div>
       <Button onClick={add} disabled={!text.trim()}>
-        + Add this goal
+        {tc("gqa.add")}
       </Button>
 
       {mine.length > 0 && (

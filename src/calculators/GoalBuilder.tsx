@@ -4,17 +4,13 @@ import type { Goal, GoalCategory } from "../data/types";
 import { goalTopicLabel } from "../content/modules";
 import { Button, Field, Pill } from "../components/ui";
 import { formatCurrency, num } from "../lib/format";
+import { useCalc } from "../i18n/calc";
 
-const CATEGORIES: { id: GoalCategory; label: string }[] = [
-  { id: "career", label: "Career" },
-  { id: "community", label: "Community" },
-  { id: "education", label: "Education" },
-  { id: "family", label: "Family" },
-  { id: "personal", label: "Personal" },
-];
+const CATEGORY_IDS: GoalCategory[] = ["career", "community", "education", "family", "personal"];
 
 // moduleId is part of the calculator contract but goals are stored globally.
 export default function GoalBuilder(_props: { moduleId: string }) {
+  const tc = useCalc();
   const goals = useWorkbook((s) => s.workbook.goals);
   const addGoal = useWorkbook((s) => s.addGoal);
   const removeGoal = useWorkbook((s) => s.removeGoal);
@@ -46,26 +42,26 @@ export default function GoalBuilder(_props: { moduleId: string }) {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <Field label="Goal (be specific!)" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Save $1,500 emergency fund" />
+          <Field label={tc("goal.text")} value={text} onChange={(e) => setText(e.target.value)} placeholder={tc("goal.textPlaceholder")} />
         </div>
         <label className="block">
-          <span className="mb-1 block text-sm font-medium text-slate-700">Category</span>
+          <span className="mb-1 block text-sm font-medium text-slate-700">{tc("goal.category")}</span>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as GoalCategory)}
             className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
           >
-            {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
+            {CATEGORY_IDS.map((id) => (
+              <option key={id} value={id}>
+                {tc(`goal.cat.${id}`)}
               </option>
             ))}
           </select>
         </label>
-        <Field label="Cost ($, optional)" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
+        <Field label={tc("goal.cost")} inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
         <div className="sm:col-span-2">
           <label className="block">
-            <span className="mb-1 block text-sm font-medium text-slate-700">Target date (optional)</span>
+            <span className="mb-1 block text-sm font-medium text-slate-700">{tc("goal.date")}</span>
             <input
               type="date"
               value={targetDate}
@@ -76,13 +72,13 @@ export default function GoalBuilder(_props: { moduleId: string }) {
         </div>
       </div>
       <Button onClick={add} disabled={!text.trim()}>
-        + Add goal
+        {tc("goal.add")}
       </Button>
 
       {goals.length > 0 && (
         <div className="space-y-4">
           <p className="text-sm font-semibold text-slate-700">
-            Your master goal list ({goals.length}) — organized by topic
+            {tc("goal.master")} ({goals.length}) {tc("goal.byTopic")}
           </p>
           {groupByTopic(goals).map(([topic, items]) => (
             <div key={topic}>
@@ -99,9 +95,9 @@ export default function GoalBuilder(_props: { moduleId: string }) {
                         {g.smartValidated && <Pill tone="green">SMART</Pill>}
                       </div>
                       <div className="text-xs text-slate-500">
-                        {CATEGORIES.find((c) => c.id === g.category)?.label}
+                        {tc(`goal.cat.${g.category}`)}
                         {g.cost != null && ` · ${formatCurrency(g.cost)}`}
-                        {g.targetDate && ` · by ${g.targetDate}`}
+                        {g.targetDate && ` · ${g.targetDate}`}
                       </div>
                     </div>
                     <button onClick={() => removeGoal(g.id)} aria-label="Remove goal" className="px-2 text-slate-400 hover:text-rose-600">
