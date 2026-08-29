@@ -66,6 +66,8 @@ export interface Profile {
   educationGoal?: string;
   // Location — powers localized resources (find a nearby credit union, VITA site, 211, etc.).
   zipCode?: string;
+  // Money personality (from the M0 quiz) — tailors the AI coach's tone.
+  moneyPersonality?: string;
 }
 
 export interface PortfolioBlock {
@@ -84,6 +86,8 @@ export interface Workbook {
   goals: Goal[];
   modules: Record<string, ModuleProgress>;
   achievements: string[];
+  /** Net-worth snapshots over the term, for a trajectory chart. */
+  netWorthHistory: { date: string; value: number }[];
   portfolio: {
     blocks: PortfolioBlock[];
     compiledAt: string | null;
@@ -117,6 +121,7 @@ export function createEmptyWorkbook(now: string): Workbook {
     goals: [],
     modules: {},
     achievements: [],
+    netWorthHistory: [],
     portfolio: { blocks: [], compiledAt: null },
   };
 }

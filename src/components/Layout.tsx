@@ -1,12 +1,28 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useI18n } from "../i18n/i18n";
+import { useTheme, type Theme } from "../theme/useTheme";
+import { useStorageStatus } from "../data/storageStatus";
+import { useWorkbook } from "../data/store";
+import { exportWorkbook } from "../data/persistence";
+
+const THEME_OPTIONS: { id: Theme; icon: string; label: string }[] = [
+  { id: "light", icon: "☀", label: "Light" },
+  { id: "dark", icon: "☾", label: "Dark" },
+  { id: "auto", icon: "◐", label: "Auto" },
+];
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const t = useI18n((s) => s.t);
   const lang = useI18n((s) => s.lang);
   const setLang = useI18n((s) => s.setLang);
+  const theme = useTheme((s) => s.theme);
+  const setTheme = useTheme((s) => s.setTheme);
+  const storageFailed = useStorageStatus((s) => s.failed);
+  const storageDismissed = useStorageStatus((s) => s.dismissed);
+  const dismissStorage = useStorageStatus((s) => s.dismiss);
+  const workbook = useWorkbook((s) => s.workbook);
   const isActive = (p: string) => (p === "/" ? pathname === "/" : pathname.startsWith(p));
   return (
     <div className="flex min-h-screen flex-col">
@@ -52,9 +68,45 @@ export default function Layout({ children }: { children: ReactNode }) {
                 </button>
               ))}
             </div>
+            <div className="flex overflow-hidden rounded-lg border border-ink-700" role="group" aria-label="Theme">
+              {THEME_OPTIONS.map((o) => (
+                <button
+                  key={o.id}
+                  onClick={() => setTheme(o.id)}
+                  aria-pressed={theme === o.id}
+                  title={o.label}
+                  className={`px-2 py-1 text-sm ${theme === o.id ? "bg-brand-600 text-white" : "text-slate-300 hover:bg-ink-800"}`}
+                >
+                  <span aria-hidden>{o.icon}</span>
+                  <span className="sr-only">{o.label}</span>
+                </button>
+              ))}
+            </div>
           </nav>
         </div>
       </header>
+
+      {storageFailed && !storageDismissed && (
+        <div role="alert" className="border-b border-rose-300 bg-rose-100 text-rose-900">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
+            <span>
+              ⚠️ Your browser couldn't save your latest changes (storage may be full). Download a backup so you don't
+              lose your work.
+            </span>
+            <span className="flex gap-2">
+              <button
+                onClick={() => exportWorkbook(workbook)}
+                className="rounded-lg bg-rose-600 px-3 py-1 font-semibold text-white hover:bg-rose-700"
+              >
+                Download backup
+              </button>
+              <button onClick={dismissStorage} className="rounded-lg px-3 py-1 font-semibold text-rose-700 hover:bg-rose-200">
+                Dismiss
+              </button>
+            </span>
+          </div>
+        </div>
+      )}
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
 

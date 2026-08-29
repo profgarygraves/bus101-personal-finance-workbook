@@ -12,9 +12,10 @@ const C = {
   moneyLight: "#6ee7b7",
   danger: "#f43f5e",
   warn: "#fbbf24",
-  track: "#e2e8f0",
-  ink: "#0b1020",
-  muted: "#64748b",
+  // Neutrals follow the theme (defined in index.css).
+  track: "var(--chart-track)",
+  ink: "var(--chart-text)",
+  muted: "var(--chart-muted)",
 };
 
 /** Circular progress ring with a centered label. value is 0..1. */
@@ -167,31 +168,47 @@ export function BarCompare({ items }: { items: Segment[] }) {
   );
 }
 
-/** Area + line chart for a value series (e.g. investment growth over years). */
+/**
+ * Area + line chart for a value series (e.g. investment growth over years).
+ * An optional `compare` series is drawn as a dashed line on the same scale —
+ * used for the "cost of waiting" overlay.
+ */
 export function GrowthArea({
   values,
+  compare,
+  compareColor = C.muted,
+  legend,
   width = 560,
   height = 200,
   color = C.money,
   xLabel,
 }: {
   values: number[];
+  compare?: number[];
+  compareColor?: string;
+  legend?: [string, string];
   width?: number;
   height?: number;
   color?: string;
   xLabel?: string;
 }) {
   const gradId = useId();
-  const pad = { top: 12, right: 12, bottom: 22, left: 12 };
+  const pad = { top: 12, right: 12, bottom: legend ? 34 : 22, left: 12 };
   const w = width - pad.left - pad.right;
   const h = height - pad.top - pad.bottom;
   const n = values.length;
-  const max = Math.max(1, ...values);
+  const all = [...values, ...(compare ?? [])];
+  const hi = Math.max(1, ...all);
+  const lo = Math.min(0, ...all); // include 0 so a zero baseline is always shown
   const x = (i: number) => pad.left + (n <= 1 ? 0 : (i / (n - 1)) * w);
-  const y = (v: number) => pad.top + h - (v / max) * h;
+  const y = (v: number) => pad.top + h - ((v - lo) / (hi - lo)) * h;
+  const y0 = y(0); // baseline at value 0 (equals chart bottom when there are no negatives)
 
   const line = values.map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
-  const area = `${line} L ${x(n - 1).toFixed(1)} ${pad.top + h} L ${x(0).toFixed(1)} ${pad.top + h} Z`;
+  const area = `${line} L ${x(n - 1).toFixed(1)} ${y0.toFixed(1)} L ${x(0).toFixed(1)} ${y0.toFixed(1)} Z`;
+  const cmpLine = compare
+    ? compare.map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ")
+    : null;
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full" role="img" aria-label="growth over time">
@@ -201,13 +218,25 @@ export function GrowthArea({
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
-      {/* baseline */}
-      <line x1={pad.left} y1={pad.top + h} x2={width - pad.right} y2={pad.top + h} stroke="#e2e8f0" strokeWidth="1" />
+      {/* baseline at value 0 */}
+      <line x1={pad.left} y1={y0} x2={width - pad.right} y2={y0} stroke="var(--chart-track)" strokeWidth="1" />
       <path d={area} fill={`url(#${gradId})`} />
+      {cmpLine && (
+        <path d={cmpLine} fill="none" stroke={compareColor} strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" />
+      )}
       <path d={line} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      {/* endpoint dot */}
+      {/* endpoint dots */}
       <circle cx={x(n - 1)} cy={y(values[n - 1] ?? 0)} r="4" fill={color} />
-      {xLabel && (
+      {compare && <circle cx={x(compare.length - 1)} cy={y(compare[compare.length - 1] ?? 0)} r="3.5" fill={compareColor} />}
+      {legend && (
+        <g fontSize="11" fill={C.muted}>
+          <line x1={pad.left} y1={height - 8} x2={pad.left + 16} y2={height - 8} stroke={color} strokeWidth="2.5" />
+          <text x={pad.left + 22} y={height - 4}>{legend[0]}</text>
+          <line x1={width / 2} y1={height - 8} x2={width / 2 + 16} y2={height - 8} stroke={compareColor} strokeWidth="2" strokeDasharray="5 4" />
+          <text x={width / 2 + 22} y={height - 4}>{legend[1]}</text>
+        </g>
+      )}
+      {xLabel && !legend && (
         <text x={width / 2} y={height - 4} textAnchor="middle" fontSize="11" fill={C.muted}>
           {xLabel}
         </text>

@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard";
 import ModulePage from "./pages/ModulePage";
 import Settings from "./pages/Settings";
 import Portfolio from "./pages/Portfolio";
+import Certificate from "./pages/Certificate";
 import Instructor from "./pages/Instructor";
 
 /** Reset scroll to the top whenever the route changes (SPA nav keeps it otherwise). */
@@ -40,6 +41,7 @@ export default function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/module/:id" element={<ModulePage />} />
         <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="/certificate" element={<Certificate />} />
         <Route path="/instructor" element={<Instructor />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />

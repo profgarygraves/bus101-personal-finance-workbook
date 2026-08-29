@@ -5,6 +5,7 @@
  * "backup & recovery" + "versioning" strategy from the plan.
  */
 import { SCHEMA_VERSION, createEmptyWorkbook, type Workbook } from "./types";
+import { useStorageStatus } from "./storageStatus";
 
 const STORAGE_KEY = "bus101-workbook";
 
@@ -39,11 +40,16 @@ export function loadWorkbook(): Workbook | null {
   }
 }
 
-export function saveWorkbook(wb: Workbook): void {
+export function saveWorkbook(wb: Workbook): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(wb));
+    // Recover from a previous failure once a save succeeds again.
+    if (useStorageStatus.getState().failed) useStorageStatus.getState().setFailed(false);
+    return true;
   } catch (err) {
     console.error("Failed to save workbook:", err);
+    useStorageStatus.getState().setFailed(true);
+    return false;
   }
 }
 

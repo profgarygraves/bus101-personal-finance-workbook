@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useWorkbook } from "../data/store";
 import { exportWorkbook } from "../data/persistence";
 import { downloadMarkdown } from "../data/markdown";
@@ -23,6 +24,9 @@ export default function Portfolio() {
           <Button variant="secondary" onClick={() => downloadMarkdown(wb)}>
             Export (.md)
           </Button>
+          <Link to="/certificate">
+            <Button variant="secondary">🏅 Certificate</Button>
+          </Link>
           <Button onClick={() => window.print()}>Print / Save as PDF</Button>
         </div>
       </div>

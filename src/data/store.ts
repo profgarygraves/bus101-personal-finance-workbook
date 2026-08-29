@@ -54,6 +54,7 @@ interface WorkbookState {
   completeModule: (moduleId: string) => void;
 
   award: (achievement: string) => void;
+  recordNetWorth: (value: number) => void;
 }
 
 /** Mutate the workbook, stamp updatedAt + completeness, persist, and return new state. */
@@ -155,5 +156,15 @@ export const useWorkbook = create<WorkbookState>((set, get) => ({
     set((s) => {
       if (s.workbook.achievements.includes(achievement)) return s;
       return { workbook: commit({ ...s.workbook, achievements: [...s.workbook.achievements, achievement] }) };
+    }),
+
+  recordNetWorth: (value) =>
+    set((s) => {
+      const date = now().slice(0, 10);
+      // Replace an existing same-day snapshot so daily re-saves don't pile up.
+      const history = s.workbook.netWorthHistory.filter((p) => p.date !== date);
+      return {
+        workbook: commit({ ...s.workbook, netWorthHistory: [...history, { date, value }] }),
+      };
     }),
 }));

@@ -22,6 +22,14 @@ export default function InvestmentGrowthCalculator({ moduleId }: { moduleId: str
   const growth = fv - contributed;
   const series = balanceSeries(p, m, r, y);
 
+  // "Cost of waiting": same plan, but started `delay` years later.
+  const [showWaiting, setShowWaiting] = useState(true);
+  const delay = Math.min(5, Math.max(1, Math.floor(y / 2)));
+  const waitSeries = Array.from({ length: y + 1 }, (_, t) =>
+    t < delay ? 0 : futureValueWithContributions(p, m, r, t - delay)
+  );
+  const waitCost = fv - waitSeries[y];
+
   const save = () =>
     setModuleInput(moduleId, "investment", { principal: p, monthly: m, ratePct: num(ratePct), years: y, futureValue: Math.round(fv) });
 
@@ -43,8 +51,22 @@ export default function InvestmentGrowthCalculator({ moduleId }: { moduleId: str
           </div>
         </div>
         <div className="mt-3">
-          <GrowthArea values={series} xLabel={`Compounding over ${y} years`} />
+          <GrowthArea
+            values={series}
+            compare={showWaiting ? waitSeries : undefined}
+            legend={showWaiting ? ["Start now", `Wait ${delay} yrs`] : undefined}
+            xLabel={`Compounding over ${y} years`}
+          />
         </div>
+        <label className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+          <input type="checkbox" checked={showWaiting} onChange={(e) => setShowWaiting(e.target.checked)} />
+          Show the cost of waiting {delay} years
+        </label>
+        {showWaiting && (
+          <p className="mt-1 text-sm font-semibold text-rose-600">
+            Waiting just {delay} years would cost you about {formatCurrency(waitCost)}.
+          </p>
+        )}
       </div>
 
       <SaveButton onSave={save} />

@@ -45,6 +45,7 @@ function buildContext(wb: Workbook, module: ModuleDef): string {
   if (p.educationGoal?.trim()) bits.push(`my education goal is: ${p.educationGoal.trim()}`);
   if (p.careerInterest?.trim()) bits.push(`I'm interested in a career in ${p.careerInterest.trim()}`);
   if (p.zipCode?.trim()) bits.push(`I'm near ZIP ${p.zipCode.trim()}`);
+  if (p.moneyPersonality?.trim()) bits.push(`my money personality is "${p.moneyPersonality.trim()}"`);
 
   // Pull this module's saved exercise inputs into the context.
   const mod = wb.modules[module.id];

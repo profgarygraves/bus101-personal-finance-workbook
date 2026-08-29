@@ -11,6 +11,7 @@ import Celebration from "../components/Celebration";
 import CompanionGuide from "../components/CompanionGuide";
 import GoalBuilder from "../calculators/GoalBuilder";
 import GoalQuickAdd from "../calculators/GoalQuickAdd";
+import MoneyPersonalityQuiz from "../calculators/MoneyPersonalityQuiz";
 import CareerPlanner from "../calculators/CareerPlanner";
 import TvmCalculator from "../calculators/TvmCalculator";
 import NetWorthCalculator from "../calculators/NetWorthCalculator";
@@ -29,6 +30,7 @@ import InsuranceWorksheet from "../calculators/InsuranceWorksheet";
 const CALCULATORS: Record<CalculatorId, (p: { moduleId: string }) => React.ReactNode> = {
   goals: GoalBuilder,
   goalAdd: GoalQuickAdd,
+  moneyType: MoneyPersonalityQuiz,
   career: CareerPlanner,
   tvm: TvmCalculator,
   netWorth: NetWorthCalculator,

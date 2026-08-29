@@ -9,6 +9,7 @@
 export type CalculatorId =
   | "goals"
   | "goalAdd"
+  | "moneyType"
   | "career"
   | "tvm"
   | "netWorth"
@@ -81,7 +82,7 @@ export const MODULES: ModuleDef[] = [
       "Needs are what you must have to live (food, basic shelter, transportation to work). Wants make life better but you could live without them. When money is tight, needs come first.",
       "Your 'money story' — what you saw and felt about money growing up — shapes how you spend and save today. Naming it is the first step to changing it.",
     ],
-    calculators: [],
+    calculators: ["moneyType"],
     reflectionPrompts: [
       "What did money feel like in your household growing up?",
       "Name one money habit you'd like to change this semester.",

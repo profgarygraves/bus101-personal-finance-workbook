@@ -6,6 +6,15 @@ import { unitTheme } from "../content/units";
 import { Card, Pill, SectionTitle, Field, Metric } from "../components/ui";
 import { Ring } from "../components/charts";
 import { formatCurrency, formatPercent } from "../lib/format";
+import { computeWellness, wellnessBand } from "../lib/wellness";
+import { recommendNextStep } from "../lib/nextStep";
+
+function wellnessColor(score: number): string {
+  if (score >= 80) return "#10b981";
+  if (score >= 60) return "#6366f1";
+  if (score >= 40) return "#f59e0b";
+  return "#f43f5e";
+}
 
 export default function Dashboard() {
   const wb = useWorkbook((s) => s.workbook);
@@ -15,6 +24,8 @@ export default function Dashboard() {
   const completedCount = MODULES.filter((m) => wb.modules[m.id]?.status === "complete").length;
   const overall = MODULES.length ? completedCount / MODULES.length : 0;
 
+  const wellness = computeWellness(wb);
+  const nextStep = recommendNextStep(wb);
   const isWorking = ["student-part-time", "working-adult", "supporting-family"].includes(wb.profile.lifeStage);
   const hrs = parseFloat(wb.profile.hoursPerWeek ?? "");
   const rate = parseFloat(wb.profile.hourlyRate ?? "");
@@ -48,6 +59,66 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      {nextStep && (
+        <Link to={`/module/${nextStep.moduleId}`} className="block">
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-brand-300 bg-brand-50/60 p-4 transition hover:border-brand-400 hover:shadow-md">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wide text-brand-700">Recommended next step</div>
+              <div className="font-bold text-slate-900">
+                {nextStep.moduleId} — {nextStep.title}
+              </div>
+              <div className="text-sm text-slate-600">{nextStep.reason}</div>
+            </div>
+            <span className="shrink-0 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Go →</span>
+          </div>
+        </Link>
+      )}
+
+      <Card>
+        <div className="flex flex-wrap items-center gap-6">
+          <Ring
+            value={wellness.score / 100}
+            size={120}
+            stroke={13}
+            color={wellnessColor(wellness.score)}
+            label={String(wellness.score)}
+            sublabel="of 100"
+          />
+          <div className="min-w-[240px] flex-1">
+            <div className="mb-2 flex items-center justify-between">
+              <SectionTitle>Financial Wellness Score</SectionTitle>
+              <Pill tone="indigo">{wellnessBand(wellness.score)}</Pill>
+            </div>
+            <div className="space-y-1.5">
+              {wellness.factors.map((f) => (
+                <div key={f.key}>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className={f.present ? "text-slate-600" : "text-slate-400"}>
+                      {f.label}
+                      {!f.present && " · not yet"}
+                    </span>
+                    <span className="tnum text-slate-500">{f.present ? `${Math.round(f.value * 100)}%` : "—"}</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${f.present ? f.value * 100 : 0}%`,
+                        background: wellnessColor(wellness.score),
+                        transition: "width 500ms ease",
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            {wellness.topSuggestion && (
+              <p className="mt-3 text-xs text-slate-500">💡 Biggest opportunity: {wellness.topSuggestion}</p>
+            )}
+          </div>
+        </div>
+      </Card>
 
       <Card className="border-brand-200 bg-brand-50/60">
         <SectionTitle>Your profile — powers smarter AI coaching</SectionTitle>

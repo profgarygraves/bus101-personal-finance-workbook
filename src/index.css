@@ -33,6 +33,13 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Chart colors read from CSS variables so SVG charts follow the theme. */
+:root {
+  --chart-track: #e2e8f0;
+  --chart-text: #0b1020;
+  --chart-muted: #64748b;
+}
+
 body {
   margin: 0;
   background: #f4f5f9;
@@ -40,6 +47,91 @@ body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+
+/* ============================================================
+   DARK THEME
+   Applied via the `.theme-dark` class on <html> (set by the
+   no-flash script in index.html and by src/theme/useTheme.ts).
+   We override the specific utility classes the app uses rather
+   than adding dark: variants to every component.
+   ============================================================ */
+.theme-dark {
+  --chart-track: #2b3656;
+  --chart-text: #e6e9f0;
+  --chart-muted: #94a3b8;
+  color-scheme: dark;
+}
+.theme-dark body {
+  background: #0b1020;
+  color: #e6e9f0;
+}
+
+/* Surfaces */
+.theme-dark .bg-white { background-color: #141a2e !important; }
+.theme-dark .bg-slate-50,
+.theme-dark .bg-slate-50\/60,
+.theme-dark .bg-white\/90,
+.theme-dark .bg-white\/95 { background-color: #10182b !important; }
+.theme-dark .bg-slate-100 { background-color: #1e2742 !important; }
+.theme-dark .bg-slate-200 { background-color: #2b3656 !important; }
+.theme-dark .bg-slate-300 { background-color: #3a4767 !important; }
+
+/* Light accent tints -> translucent accent on dark */
+.theme-dark .bg-brand-50,
+.theme-dark .bg-brand-50\/60,
+.theme-dark .bg-brand-100 { background-color: rgba(99, 102, 241, 0.16) !important; }
+.theme-dark .bg-emerald-50,
+.theme-dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.16) !important; }
+.theme-dark .bg-rose-50,
+.theme-dark .bg-rose-100 { background-color: rgba(244, 63, 94, 0.16) !important; }
+.theme-dark .bg-amber-50,
+.theme-dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.16) !important; }
+.theme-dark .bg-fuchsia-50,
+.theme-dark .bg-fuchsia-100 { background-color: rgba(217, 70, 239, 0.16) !important; }
+
+/* Text */
+.theme-dark .text-slate-900 { color: #e6e9f0 !important; }
+.theme-dark .text-slate-800 { color: #dbe0ea !important; }
+.theme-dark .text-slate-700 { color: #c3cad8 !important; }
+.theme-dark .text-slate-600 { color: #aab2c5 !important; }
+.theme-dark .text-slate-500 { color: #8b93a7 !important; }
+.theme-dark .text-slate-400 { color: #737d95 !important; }
+
+/* Accent text — lighten so it reads on dark surfaces */
+.theme-dark .text-brand-700 { color: #a5b4fc !important; }
+.theme-dark .text-emerald-700,
+.theme-dark .text-emerald-600 { color: #34d399 !important; }
+.theme-dark .text-rose-700,
+.theme-dark .text-rose-600 { color: #fb7185 !important; }
+.theme-dark .text-amber-700 { color: #fbbf24 !important; }
+.theme-dark .text-fuchsia-700 { color: #e879f9 !important; }
+.theme-dark .text-indigo-700 { color: #a5b4fc !important; }
+.theme-dark .text-cyan-700 { color: #67e8f9 !important; }
+.theme-dark .text-violet-700 { color: #c4b5fd !important; }
+
+/* Borders */
+.theme-dark .border-slate-100 { border-color: #232c44 !important; }
+.theme-dark .border-slate-200,
+.theme-dark .border-slate-200\/80,
+.theme-dark .border-slate-300 { border-color: #2b3656 !important; }
+.theme-dark .border-brand-200 { border-color: rgba(99, 102, 241, 0.4) !important; }
+.theme-dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.4) !important; }
+.theme-dark .border-rose-200,
+.theme-dark .border-rose-300 { border-color: rgba(244, 63, 94, 0.4) !important; }
+.theme-dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.4) !important; }
+.theme-dark .border-fuchsia-200 { border-color: rgba(217, 70, 239, 0.4) !important; }
+
+/* Form controls */
+.theme-dark input,
+.theme-dark select,
+.theme-dark textarea { background-color: #0f1728 !important; color: #e6e9f0 !important; }
+.theme-dark input::placeholder,
+.theme-dark textarea::placeholder { color: #6b7590 !important; }
+
+/* Hover states on light surfaces */
+.theme-dark .hover\:bg-slate-50:hover { background-color: #182135 !important; }
+.theme-dark .hover\:bg-slate-100:hover { background-color: #1e2742 !important; }
+.theme-dark .hover\:bg-slate-200:hover { background-color: #2b3656 !important; }
 
 /* Numbers should align and read like a finance app. */
 .tnum {

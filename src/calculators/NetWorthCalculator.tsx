@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useWorkbook } from "../data/store";
 import { netWorth } from "../lib/finance";
-import { ResultStat, SaveButton } from "../components/ui";
-import { BarCompare } from "../components/charts";
+import { Button, ResultStat, SaveButton } from "../components/ui";
+import { BarCompare, GrowthArea } from "../components/charts";
 import { formatCurrency, num } from "../lib/format";
 
 const ASSET_FIELDS = ["Cash & checking", "Savings", "Investments", "Retirement (IRA/401k)", "Vehicle", "Other"];
@@ -10,8 +10,11 @@ const LIABILITY_FIELDS = ["Credit cards", "Student loans", "Auto loan", "Other l
 
 export default function NetWorthCalculator({ moduleId }: { moduleId: string }) {
   const setModuleInput = useWorkbook((s) => s.setModuleInput);
+  const recordNetWorth = useWorkbook((s) => s.recordNetWorth);
+  const history = useWorkbook((s) => s.workbook.netWorthHistory);
   const [assets, setAssets] = useState<Record<string, string>>({});
   const [liabilities, setLiabilities] = useState<Record<string, string>>({});
+  const [snapped, setSnapped] = useState(false);
 
   const toNums = (o: Record<string, string>) =>
     Object.fromEntries(Object.entries(o).map(([k, v]) => [k, num(v)]));
@@ -49,6 +52,35 @@ export default function NetWorthCalculator({ moduleId }: { moduleId: string }) {
         {result.netWorth < 0 && (
           <p className="mt-3 text-xs text-slate-500">
             A negative net worth is normal for students with loans — what matters is the trajectory over time.
+          </p>
+        )}
+      </div>
+
+      {/* Net worth over time — snapshot and trajectory */}
+      <div className="rounded-2xl border border-slate-200 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 className="font-semibold text-slate-800">Track it over time</h4>
+            <p className="text-xs text-slate-500">Save a snapshot now, then again later in the term to see your trajectory.</p>
+          </div>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              recordNetWorth(Math.round(result.netWorth));
+              setSnapped(true);
+              setTimeout(() => setSnapped(false), 2000);
+            }}
+          >
+            {snapped ? "✓ Snapshot saved" : "📸 Record snapshot"}
+          </Button>
+        </div>
+        {history.length > 1 ? (
+          <div className="mt-3">
+            <GrowthArea values={history.map((h) => h.value)} color="#6366f1" xLabel={`${history.length} snapshots`} />
+          </div>
+        ) : (
+          <p className="mt-3 text-xs text-slate-500">
+            {history.length === 1 ? "1 snapshot saved — record another later to see the line." : "No snapshots yet."}
           </p>
         )}
       </div>
